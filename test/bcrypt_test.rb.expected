@@ -27,3 +27,5 @@ create checksum length: 31
 salt prefix: $2a$
 salt cost digits: 06
 salt length: 29
+threads: checks mixed up: 0
+threads: creates mixed up: 0

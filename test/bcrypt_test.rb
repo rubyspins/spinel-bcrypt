@@ -74,3 +74,29 @@ s = BCrypt::Engine.generate_salt(6)
 puts "salt prefix: #{s[0, 4]}"
 puts "salt cost digits: #{s[4, 2]}"
 puts "salt length: #{s.length}"
+
+# --- threads: each checks a shared hash and makes hashes of its own, and
+# must get its own answers back.
+shared = BCrypt::Password.create("s3cret", cost: 4).to_s
+threads = (0...8).map do |i|
+  Thread.new do
+    good = i.even?
+    guess = good ? "s3cret" : "guess"
+    checks = 0
+    creates = 0
+    200.times do |n|
+      same = BCrypt::Password.new(shared) == guess
+      checks += 1 if same != good
+      begin
+        own = "own #{i} #{n}"
+        creates += 1 unless BCrypt::Password.create(own, cost: 4) == own
+      rescue BCrypt::Error
+        creates += 1
+      end
+    end
+    [checks, creates]
+  end
+end
+counts = threads.map { |t| t.value }
+puts "threads: checks mixed up: #{counts.sum { |c| c[0] }}"
+puts "threads: creates mixed up: #{counts.sum { |c| c[1] }}"
