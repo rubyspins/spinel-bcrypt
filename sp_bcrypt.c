@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 #include "crypt_blowfish.h"
+#include "spinel/runtime.h" /* SP_TLS */
 
 /* $2a$NN$ + 22 base64 chars + NUL, rounded up. */
 #define SP_BCRYPT_SALT_SIZE 32
@@ -21,14 +22,14 @@
 
 const char *sp_bcrypt_hash_secret(const char *key, const char *setting)
 {
-	static char out[SP_BCRYPT_OUT_SIZE];
+	static SP_TLS char out[SP_BCRYPT_OUT_SIZE];
 	char *r = _crypt_blowfish_rn(key, setting, out, sizeof(out));
 	return r ? r : "";
 }
 
 const char *sp_bcrypt_gensalt(intptr_t cost)
 {
-	static char salt[SP_BCRYPT_SALT_SIZE];
+	static SP_TLS char salt[SP_BCRYPT_SALT_SIZE];
 	char rnd[16];
 	FILE *f = fopen("/dev/urandom", "rb");
 	if (!f)

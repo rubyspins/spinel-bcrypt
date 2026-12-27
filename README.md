@@ -1,5 +1,8 @@
 # bcrypt (spinel-bcrypt)
 
+A fork of [roundhouse-rb/spinel-bcrypt](https://github.com/roundhouse-rb/spinel-bcrypt) that gives each thread its own
+hash and salt buffer, for apps that hash on several threads. It ends when upstream has that fix ([PR 1](https://github.com/roundhouse-rb/spinel-bcrypt/pull/1)).
+
 The OpenBSD bcrypt() password hashing algorithm for Spinel, over the
 vendored public-domain [crypt_blowfish](https://www.openwall.com/crypt/)
 (Solar Designer) — the same C core the
@@ -55,5 +58,5 @@ the same terms — see the file headers.
 
 `spin test` — deterministic vectors (the crypt_blowfish upstream test
 set plus gem-parity cases with fixed salts) and a `Password.create`
-round-trip. Snapshots are committed, so the suite runs without CRuby
-or the gem present.
+round-trip, alone and on several threads. Snapshots are committed, so
+the suite runs without CRuby or the gem present.
